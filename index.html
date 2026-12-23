@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>PI Metrology</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--n:#0d2340;--b:#1668e3;--g:#f4b63f;--bg:#fff;--s:#f3f5f9;--m:#6b7689}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--n);padding-bottom:90px}
+.wrap{max-width:520px;margin:auto;padding:0 16px}
+header{display:flex;gap:12px;align-items:center;padding:14px 0}
+.logo{width:52px;height:52px;border-radius:14px;background:var(--n);color:var(--g);display:grid;place-items:center;font-weight:800;font-size:22px}
+h1{font-size:21px}header p{font-size:13px;color:var(--m)}
+.hero{background:linear-gradient(135deg,#0d2340,#1d4f96);color:#fff;border-radius:18px;padding:20px}
+.hero b{display:block;color:var(--g);font-size:20px;margin-bottom:6px}.hero span{font-size:14px;line-height:1.5}
+input,textarea{width:100%;border:0;background:var(--s);border-radius:14px;padding:15px;font-size:16px;color:var(--n)}
+#q{margin:14px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+button{cursor:pointer;border:0;background:none;color:inherit;font-size:14px}
+.chip{white-space:nowrap;background:var(--s);border-radius:30px;padding:11px 18px;font-weight:600}
+.chip.on{background:var(--g)}
+h2{font-size:21px;margin:18px 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:1px solid #e6eaf1;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.pic{background:radial-gradient(circle at 50% 40%,#fff,#e8edf5);aspect-ratio:1;width:100%}
+.pic svg{width:100%;height:100%;display:block}
+.info{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.info h3{font-size:14px;line-height:1.3}.info small{color:var(--m)}
+.price{font-weight:800;margin-top:auto}
+.btn{background:var(--b);color:#fff;border-radius:12px;padding:12px;font-weight:700;width:100%}
+.btn.in{background:#e3f5e9;color:#17763a}
+.sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;z-index:5}
+.sheet>div{background:#fff;width:100%;max-width:520px;margin:auto auto 0;border-radius:24px 24px 0 0;max-height:92vh;overflow:auto;padding:16px}
+.sheet .pic{border-radius:18px;max-height:300px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:12px 0;font-size:14px}dt{color:var(--m)}
+.pts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.pts i{font-style:normal;background:var(--s);border-radius:8px;padding:7px 11px;font-weight:600}
+.row{display:flex;gap:12px;align-items:center;border:1px solid #e6eaf1;border-radius:16px;padding:10px;margin-bottom:10px}
+.row .pic{width:74px;border-radius:12px;flex:none}.row .t{flex:1;font-size:14px;font-weight:600}
+.qty button{width:32px;height:32px;border-radius:9px;background:var(--s);font-size:18px}.qty b{display:inline-block;min-width:28px;text-align:center}
+form{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.box{background:var(--s);border-radius:16px;padding:16px;margin-bottom:10px;line-height:1.6;white-space:pre-line}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e6eaf1;display:flex;justify-content:center;padding:6px 6px calc(10px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:130px;padding:6px;border-radius:14px;color:var(--m);font-size:12px}nav button span{display:block;font-size:21px}
+nav button.on{background:#fdf1d3;color:var(--n);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">PI</div><div><h1>PI Metrology</h1><p>Aniq o'lchov — ishonchli natija</p></div></header>
+<main id="main"></main>
+</div>
+<div class="sheet" id="sheet"><div id="detail"></div></div>
+<nav id="nav"></nav>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f9fb"/><stop offset=".5" stop-color="#b9c2ce"/><stop offset="1" stop-color="#e3e8ee"/></linearGradient>
+<linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46546b"/><stop offset="1" stop-color="#18223a"/></linearGradient>
+<linearGradient id="white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd7e2"/></linearGradient>
+</defs></svg>
+
+<script>
+/* ===== SOZLAMALAR: shu yerni o'zgartirasiz ===== */
+const TELEGRAM="uzpimetrology";   // buyurtma boradigan akkaunt
+const MANZIL="Manzil keyin qo'shiladi";
+/* narx: so'mda yozing, masalan narx:150000. null bo'lsa "Kelishiladi" chiqadi */
+
+const lcd=(x,y,w,h,t,s)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="#bfe3cf" stroke="#18223a" stroke-width="2"/><text x="${x+w-7}" y="${y+h-7}" text-anchor="end" font-size="${s}" font-weight="700" fill="#10281c" font-family="monospace">${t}</text>`;
+const shadow=(y,r)=>`<ellipse cx="100" cy="${y}" rx="${r}" ry="7" fill="#0d2340" opacity=".13"/>`;
+const ticks=(x,y,n,step)=>Array.from({length:n},(_,i)=>`<path d="M${x+i*step} ${y}v${i%5?5:10}" stroke="#27344d" stroke-width=".8"/>`).join("");
+
+const ART={
+thermo:shadow(178,62)+`<g transform="rotate(-12 100 100)"><rect x="94" y="102" width="6" height="74" rx="2" fill="url(#metal)" stroke="#7d899b"/><path d="M94 174l3 10 3-10z" fill="#7d899b"/><rect x="62" y="22" width="70" height="88" rx="16" fill="url(#dark)"/>${lcd(70,34,54,34,"25.4",19)}<text x="97" y="46" font-size="8" fill="#10281c">°C</text><circle cx="80" cy="88" r="8" fill="#f4b63f"/><circle cx="114" cy="88" r="8" fill="#e8edf5"/></g>`,
+analytic:shadow(182,72)+`<rect x="50" y="24" width="100" height="108" rx="6" fill="#d9ecfa" fill-opacity=".55" stroke="#8593a8" stroke-width="3"/><path d="M62 30v96M70 30v60" stroke="#fff" stroke-width="3"/><rect x="46" y="18" width="108" height="12" rx="5" fill="url(#dark)"/><rect x="96" y="92" width="8" height="34" fill="url(#metal)"/><ellipse cx="100" cy="92" rx="32" ry="8" fill="url(#metal)" stroke="#7d899b"/><rect x="88" y="73" width="24" height="18" rx="3" fill="#e2a93a"/><rect x="95" y="66" width="10" height="8" rx="3" fill="#e2a93a"/><path d="M40 128h120l10 46q1 6-6 6H36q-7 0-6-6z" fill="url(#white)" stroke="#8593a8"/>${lcd(58,142,66,24,"0.0000 g",11)}<circle cx="139" cy="154" r="6" fill="#1668e3"/><circle cx="155" cy="154" r="6" fill="#18223a"/>`,
+precision:shadow(172,80)+`<ellipse cx="100" cy="76" rx="62" ry="17" fill="url(#metal)" stroke="#7d899b" stroke-width="2"/><ellipse cx="100" cy="74" rx="48" ry="11" fill="none" stroke="#fff" stroke-width="2"/><rect x="88" y="90" width="24" height="12" fill="#7d899b"/><path d="M36 100h128l18 60q2 9-8 9H26q-10 0-8-9z" fill="url(#white)" stroke="#8593a8"/>${lcd(52,120,80,30,"0.00 g",15)}<circle cx="149" cy="128" r="6" fill="#1668e3"/><circle cx="153" cy="147" r="6" fill="#18223a"/>`,
+platform:shadow(184,82)+`<path d="M24 138l20-24h112l20 24z" fill="url(#metal)" stroke="#7d899b" stroke-width="2"/><rect x="24" y="138" width="152" height="14" rx="3" fill="#8b97a9"/><rect x="92" y="62" width="16" height="54" fill="url(#metal)" stroke="#7d899b"/><rect x="50" y="24" width="100" height="50" rx="9" fill="url(#dark)"/>${lcd(60,32,80,34,"0.0000 kg",13)}<path d="M36 152h128l-6 24H42z" fill="url(#white)" stroke="#8593a8"/><circle cx="56" cy="179" r="4" fill="#18223a"/><circle cx="144" cy="179" r="4" fill="#18223a"/>`,
+caliper:shadow(172,82)+`<g transform="rotate(-22 100 100)"><rect x="8" y="80" width="186" height="24" rx="2" fill="url(#metal)" stroke="#6f7c90"/>${ticks(44,80,48,3)}<path d="M12 104h20v58l-12-10-8-30z M34 104h20v34l-8 20-12 4z" fill="url(#metal)" stroke="#6f7c90"/><path d="M20 80V60l10 14v6z M34 80V68l8-10v22z" fill="url(#metal)" stroke="#6f7c90"/><rect x="50" y="68" width="78" height="52" rx="8" fill="url(#dark)"/>${lcd(58,75,62,26,"0.00",17)}<circle cx="70" cy="111" r="5" fill="#f4b63f"/><circle cx="108" cy="111" r="5" fill="#e8edf5"/></g>`
+};
+
+const ITEMS=[
+{id:"PM01",cat:"Issiqlik",art:"thermo",nom:"Raqamli elektron termometr",tur:"Zondli (shtirli), raqamli",diap:"–50 … +300 °C",aniq:"±1 °C",pts:["–30 °C","0 °C","100 °C","200 °C","300 °C"],narx:null},
+{id:"PM02",cat:"Massa",art:"analytic",nom:"Laboratoriya analitik tarozisi",tur:"Shisha kamerali",diap:"82 g / 220 g",aniq:"0,1 mg / 0,01 mg",pts:["1 g","50 g","82 g","150 g","220 g"],narx:null},
+{id:"PM03",cat:"Massa",art:"precision",nom:"Laboratoriya tarozisi 6200 g",tur:"Dumaloq pallali",diap:"6200 g",aniq:"0,1 g / 0,01 g",pts:["100 g","1000 g","3000 g","5000 g","6200 g"],narx:null},
+{id:"PM04",cat:"Massa",art:"platform",nom:"Laboratoriya tarozisi 35 kg",tur:"Platformali",diap:"5 g … 35 kg",aniq:"0,1 g",pts:["5 g","5 kg","10 kg","20 kg","35 kg"],narx:null},
+{id:"PM05",cat:"Geometriya",art:"caliper",nom:"Elektron shtangensirkul 200 mm",tur:"Raqamli displeyli",diap:"0 … 200 mm",aniq:"0,01 mm",pts:["0 mm","50 mm","100 mm","150 mm","200 mm"],narx:null}
+];
+const CATS=["Hammasi","Geometriya","Issiqlik","Massa","Hajm","Bosim","Namlik"];
+
+const tg=window.Telegram&&window.Telegram.WebApp;
+if(tg){tg.ready();tg.expand()}
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let cart=load("pi_cart",{}),orders=load("pi_orders",[]),tab="menu",cat="Hammasi",query="";
+const $=id=>document.getElementById(id);
+const art=i=>`<div class="pic"><svg viewBox="0 0 200 200" role="img" aria-label="${i.nom}">${ART[i.art]}</svg></div>`;
+const money=n=>n==null?"Kelishiladi":n.toLocaleString("ru-RU")+" so'm";
+const addBtn=i=>`<button class="btn ${cart[i.id]?"in":""}" onclick="event.stopPropagation();toggle('${i.id}')">${cart[i.id]?"✓ Savatda":"Savatga"}</button>`;
+
+function cards(){
+  const l=ITEMS.filter(i=>(cat=="Hammasi"||i.cat==cat)&&i.nom.toLowerCase().includes(query.toLowerCase()));
+  $("list").innerHTML=l.length?l.map(i=>`<div class="card" onclick="openItem('${i.id}')">${art(i)}<div class="info"><h3>${i.nom}</h3><small>${i.diap}</small><div class="price">${money(i.narx)}</div>${addBtn(i)}</div></div>`).join(""):`<p>Bu yerda hozircha jihoz yo'q.</p>`;
+}
+function setCat(c){cat=c;render()}
+function toggle(id){cart[id]?delete cart[id]:cart[id]=1;save("pi_cart",cart);render();if($("sheet").style.display=="flex")openItem(id)}
+function qty(id,d){cart[id]+=d;if(cart[id]<1)delete cart[id];save("pi_cart",cart);render()}
+function openItem(id){
+  const i=ITEMS.find(x=>x.id==id);
+  $("detail").innerHTML=`<button onclick="$('sheet').style.display='none'" style="float:right;font-size:24px;padding:4px 10px">✕</button><h2 style="margin-top:4px">${i.nom}</h2>${art(i)}<dl><dt>Bo'lim</dt><dd>${i.cat}</dd><dt>Kodi</dt><dd>${i.id}</dd><dt>Turi / shakli</dt><dd>${i.tur}</dd><dt>Diapazon</dt><dd>${i.diap}</dd><dt>Aniqlik</dt><dd>${i.aniq}</dd><dt>Narxi</dt><dd><b>${money(i.narx)}</b></dd></dl><b>Kalibrovka nuqtalari (${i.pts.length} ta)</b><div class="pts">${i.pts.map(p=>`<i>${p}</i>`).join("")}</div>${addBtn(i)}`;
+  $("sheet").style.display="flex";
+}
+function send(e){
+  e.preventDefault();
+  const f=e.target,sel=ITEMS.filter(i=>cart[i.id]);
+  const text=["Kalibrovka uchun buyurtma","Ism: "+f.ism.value,"Telefon: "+f.tel.value,"Korxona: "+(f.org.value||"-"),"",...sel.map((i,n)=>`${n+1}) ${i.id} ${i.nom} — ${cart[i.id]} dona`)].join("\n");
+  const url=`https://t.me/${TELEGRAM}?text=${encodeURIComponent(text)}`;
+  orders.unshift({d:new Date().toLocaleString("ru-RU"),text});save("pi_orders",orders.slice(0,20));
+  tg&&tg.initData?tg.openTelegramLink(url):window.open(url,"_blank");
+  tab="orders";render();
+}
+function render(){
+  const n=Object.keys(cart).length;
+  $("nav").innerHTML=[["menu","📐","Katalog"],["orders","📋","Buyurtmalar"],["cart","🛒","Savat"+(n?` (${n})`:"")],["info","📍","Aloqa"]].map(([k,ic,t])=>`<button class="${tab==k?"on":""}" onclick="tab='${k}';render()"><span>${ic}</span>${t}</button>`).join("");
+  const m=$("main");
+  if(tab=="menu"){
+    m.innerHTML=`<div class="hero"><b>O'lchov vositalarini kalibrovka qilish</b><span>Jihozni tanlang, savatga soling va bizga yuboring.</span></div><input id="q" placeholder="🔎 Jihoz qidirish..." value="${query.replace(/"/g,"&quot;")}" oninput="query=this.value;cards()"><div class="chips">${CATS.map(c=>`<button class="chip ${c==cat?"on":""}" onclick="setCat('${c}')">${c}</button>`).join("")}</div><h2>${cat=="Hammasi"?"Barcha jihozlar":cat+" jihozlari"}</h2><div class="grid" id="list"></div>`;
+    cards();
+  }else if(tab=="cart"){
+    const sel=ITEMS.filter(i=>cart[i.id]);
+    if(!sel.length){m.innerHTML=`<h2>Savat</h2><p>Savat bo'sh. Katalogdan jihoz tanlang.</p>`;return}
+    const total=sel.every(i=>i.narx!=null)?sel.reduce((s,i)=>s+i.narx*cart[i.id],0):null;
+    m.innerHTML=`<h2>Savat</h2>${sel.map(i=>`<div class="row">${art(i)}<div class="t">${i.nom}<br><small>${money(i.narx)}</small></div><div class="qty"><button onclick="qty('${i.id}',-1)">−</button><b>${cart[i.id]}</b><button onclick="qty('${i.id}',1)">+</button></div></div>`).join("")}<p><b>Jami: ${money(total)}</b></p><form onsubmit="send(event)"><input name="ism" placeholder="Ismingiz" required><input name="tel" type="tel" placeholder="Telefon raqamingiz" required><input name="org" placeholder="Korxona nomi"><button class="btn">Kalibrovkaga yuborish</button></form>`;
+  }else if(tab=="orders"){
+    m.innerHTML=`<h2>Buyurtmalar</h2>`+(orders.length?`<p style="margin-bottom:10px">Telegramda ochilgan xabarni "Yuborish" tugmasi bilan jo'natishni unutmang.</p>`:`<p>Hozircha buyurtma yo'q.</p>`)+orders.map(()=>`<div class="box"></div>`).join("");
+    m.querySelectorAll(".box").forEach((b,i)=>b.textContent=orders[i].d+"\n"+orders[i].text);
+  }else{
+    m.innerHTML=`<h2>Biz bilan bog'lanish</h2><div class="box"><b>OOO «PI METROLOGY»</b>
+Telegram: @${TELEGRAM}
+Manzil: ${MANZIL}</div><button class="btn" onclick="tg&&tg.initData?tg.openTelegramLink('https://t.me/${TELEGRAM}'):window.open('https://t.me/${TELEGRAM}','_blank')">Telegramda yozish</button>`;
+  }
+}
+render();
+</script>
+</body>
+</html>
