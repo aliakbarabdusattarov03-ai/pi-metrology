@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>PI Metrology</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--n:#0d2340;--b:#1668e3;--g:#f4b63f;--s:#f3f5f9;--m:#6b7689}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:#fff;color:var(--n);padding-bottom:96px}
+.wrap{max-width:560px;margin:auto;padding:0 16px}
+header{display:flex;gap:10px;align-items:center;padding:14px 0}
+.logo{width:48px;height:48px;border-radius:13px;background:var(--n);color:var(--g);display:grid;place-items:center;font-weight:800;font-size:21px;flex:none}
+h1{font-size:19px}header p{font-size:12px;color:var(--m)}
+.lang{margin-left:auto;display:flex;background:var(--s);border-radius:20px;padding:3px;flex:none}
+.lang button{padding:6px 8px;border-radius:16px;font-size:12px;font-weight:700}.lang .on{background:var(--n);color:#fff}
+.hero{background:linear-gradient(135deg,#0d2340,#1d4f96);color:#fff;border-radius:18px;padding:18px}
+.hero b{display:block;color:var(--g);font-size:19px;margin-bottom:6px}.hero span{font-size:13.5px;line-height:1.5}
+input,textarea{width:100%;border:0;background:var(--s);border-radius:14px;padding:14px;font-size:16px;color:var(--n)}
+#q{margin:12px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+button{cursor:pointer;border:0;background:none;color:inherit;font-size:14px}
+.chip{white-space:nowrap;background:var(--s);border-radius:30px;padding:10px 16px;font-weight:600}
+.chip.on{background:var(--g)}
+.seg{display:flex;background:var(--s);border-radius:14px;padding:3px;margin-top:4px}
+.seg button{flex:1;padding:9px 4px;border-radius:11px;font-size:12.5px;font-weight:600}.seg .on{background:#fff;box-shadow:0 1px 4px #0002}
+h2{font-size:20px;margin:18px 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:1px solid #e6eaf1;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pic{background:radial-gradient(circle at 50% 40%,#fff,#e8edf5);aspect-ratio:1;width:100%;position:relative}
+.pic svg{width:100%;height:100%;display:block}
+.tag{position:absolute;left:8px;top:8px;font-size:10.5px;font-weight:700;border-radius:8px;padding:4px 7px;background:#e3efff;color:#0f4ea8}
+.tag.s{background:#fdf0d0;color:#8a5a00}
+.info{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.info h3{font-size:13.5px;line-height:1.3;overflow-wrap:anywhere}.info small{color:var(--m);font-size:12px}
+.price{font-weight:800;margin-top:auto}
+.btn{background:var(--b);color:#fff;border-radius:12px;padding:12px;font-weight:700;width:100%}
+.btn.in{background:#e3f5e9;color:#17763a}.btn:disabled{opacity:.6}
+.sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;z-index:5}
+.sheet>div{background:#fff;width:100%;max-width:560px;margin:auto auto 0;border-radius:24px 24px 0 0;max-height:92vh;overflow:auto;padding:16px}
+.sheet .pic{border-radius:18px;max-height:260px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:12px 0;font-size:14px}dt{color:var(--m)}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;font-size:14px}
+.qty{display:flex;align-items:center;flex:none}.qty button{width:34px;height:34px;border-radius:10px;background:var(--s);font-size:19px}.qty b{min-width:32px;text-align:center}
+.item{border:1px solid #e6eaf1;border-radius:16px;padding:10px;margin-bottom:10px}
+.item .top{display:flex;gap:10px}.item .pic{width:66px;height:66px;border-radius:12px;flex:none}.item .t{flex:1;font-size:13.5px;font-weight:600;min-width:0}
+.item input{font-size:14px;padding:10px;margin-top:4px}
+.box{background:var(--s);border-radius:16px;padding:14px;margin-bottom:10px;line-height:1.6;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.total .line{padding:3px 0}.total .big{font-size:18px;font-weight:800}
+form{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.note{font-size:12px;color:var(--m);line-height:1.5}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e6eaf1;display:flex;justify-content:center;padding:6px 6px calc(10px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:130px;padding:6px 2px;border-radius:14px;color:var(--m);font-size:11.5px}nav button span{display:block;font-size:21px}
+nav button.on{background:#fdf1d3;color:var(--n);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">PI</div><div><h1>PI Metrology</h1><p id="slogan"></p></div><div class="lang" id="lang"></div></header>
+<main id="main"></main>
+</div>
+<div class="sheet" id="sheet"><div id="detail"></div></div>
+<nav id="nav"></nav>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f9fb"/><stop offset=".5" stop-color="#b9c2ce"/><stop offset="1" stop-color="#e3e8ee"/></linearGradient>
+<linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46546b"/><stop offset="1" stop-color="#18223a"/></linearGradient>
+<linearGradient id="white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd7e2"/></linearGradient>
+</defs></svg>
+<script>
+/* ===== SOZLAMALAR ===== */
+const API_URL="";                       // Google Apps Script havolasi (.../exec). Bo'sh bo'lsa, buyurtma Telegram xabari bo'lib ochiladi
+const TELEGRAM="uzpimetrology";
+const MANZIL={uz:"Toshkent shahri, Chilonzor tumani, Zarkent 1-tor ko‘chasi, 11-uy",ru:"г. Ташкент, Чиланзарский район, 1-й тупик ул. Заркент, дом 11",en:"11, Zarkent 1st lane, Chilanzar district, Tashkent"};
+const TEL="+998 99 811 74 60";
+const QQS=0.12;                          // QQS stavkasi
+
+const P='url(#metal)',D='url(#dark)',W='url(#white)',S='#6f7c90',K='#18223a',Y='#f4b63f',B='#1668e3',G='#dceefb';
+const R=(x,y,w,h,r,f,s)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${s?` stroke="${s}" stroke-width="2"`:''}/>`;
+const C=(x,y,r,f,s,w)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${s?` stroke="${s}" stroke-width="${w||2}"`:''}/>`;
+const Q=(d,f,s,w)=>`<path d="${d}" fill="${f||'none'}"${s?` stroke="${s}" stroke-width="${w||2}" stroke-linejoin="round" stroke-linecap="round"`:''}/>`;
+const T=(x,y,t,s,f)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="700" fill="${f||K}" font-family="monospace">${t}</text>`;
+const L=(x,y,w,h,t,s)=>R(x,y,w,h,5,'#bfe3cf',K)+T(x+w/2,y+h/2+s*.35,t,s,'#10281c');
+const sh=(y,r)=>`<ellipse cx="100" cy="${y||182}" rx="${r||70}" ry="7" fill="#0d2340" opacity=".13"/>`;
+const tk=(x,y,n,d,v)=>Array.from({length:n},(_,i)=>Q(v?`M${x} ${y+i*d}h${i%5?6:11}`:`M${x+i*d} ${y}v${i%5?6:11}`,0,'#27344d',.9)).join('');
+const rot=(a,s)=>`<g transform="rotate(${a} 100 100)">${s}</g>`;
+const weight=(x,y,s,f)=>`<g transform="translate(${x} ${y}) scale(${s})">${Q('M-26 0h52l-4-48q-22-8-44 0z',f||P,S)}${R(-9,-60,18,11,3,f||P,S)}${R(-16,-74,32,16,8,f||P,S)}</g>`;
+const gauge=(dig)=>sh()+R(88,146,24,34,4,P,S)+R(80,160,40,12,3,P,S)+C(100,84,66,P,S)+C(100,84,55,'#fff',S)+(dig?L(62,66,76,36,'2.50',20)+T(100,122,'MPa',13):Array.from({length:11},(_,i)=>{const a=(-225+i*27)*Math.PI/180;return Q(`M${100+44*Math.cos(a)} ${84+44*Math.sin(a)}L${100+52*Math.cos(a)} ${84+52*Math.sin(a)}`,0,K,2)}).join('')+Q('M100 84L130 56',0,'#d94b3d',4)+C(100,84,6,K)+T(100,116,'MPa',12));
+const cabinet=(inner,ctl,h)=>sh(184,82)+R(30,22,140,154,10,W,S)+R(40,32,120,30,5,D)+L(48,36,56,22,ctl,13)+C(122,47,6,Y)+C(142,47,6,'#e8edf5')+inner+R(42,176,14,8,2,K)+R(144,176,14,8,2,K);
+const door=(f)=>R(40,70,120,96,6,P,S)+R(54,82,84,70,6,f,S)+Q('M57 106h78M57 130h78',0,S)+R(146,96,8,46,4,K);
+const stopw=(dig)=>sh()+R(90,14,20,22,4,P,S)+Q('M56 46l-14-14M144 46l14-14',0,S,8)+C(100,108,68,dig?D:P,S)+(dig?L(56,82,88,44,'00:59.9',17)+C(76,148,8,Y)+C(124,148,8,B):C(100,108,56,'#fff',S)+tk(70,62,13,5)+C(100,86,14,'none',S)+Q('M100 108V64',0,'#d94b3d',3)+Q('M100 108l28 18',0,K,4)+C(100,108,6,K));
+const pip=(n,vol)=>sh(186,n>1?74:26)+(n==1?R(86,26,28,86,12,W,S)+R(92,10,16,20,5,vol?B:Y)+Q('M86 38q-22 2-16 30',0,S,7)+L(90,52,20,30,vol?'100':'50',8)+Q('M90 112h20l-6 34h-8z',P,S)+Q('M95 146h10l-4 38h-2z',G,S):R(84,14,32,60,12,W,S)+R(92,6,16,12,4,Y)+L(89,30,22,26,n,13)+R(34,74,132,30,8,D)+Array.from({length:n},(_,i)=>{const x=42+i*(116/(n-1));return Q(`M${x-4} 104h8l-2 62h-4z`,G,S,1.2)}).join(''));
+const vessel=(d,liq)=>Q(d,G,'#5d7fa6',3)+(liq?Q(liq,'#5aa9ef'):'');
+const probe=(x,y,h)=>R(x,y,7,h,3,P,S);
+const ART={
+caliper:sh()+rot(-22,R(8,80,186,24,2,P,S)+tk(44,80,48,3)+Q('M12 104h20v58l-12-10-8-30zM34 104h20v34l-8 20-12 4zM20 80V60l10 14v6zM34 80V68l8-10v22z',P,S,1.5)+R(50,68,78,52,8,D)+L(58,75,62,26,'0.00',17)+C(70,111,5,Y)+C(108,111,5,'#e8edf5')),
+platform:sh(184,82)+Q('M24 138l20-24h112l20 24z',P,S)+R(24,138,152,14,3,'#8b97a9')+R(92,62,16,54,0,P,S)+R(50,24,100,50,9,D)+L(60,32,80,34,'0.00 kg',13)+Q('M36 152h128l-6 24H42z',W,S),
+specw:sh()+Q('M100 20q-22 0-8 26v40h16V46q14-26-8-26z',P,S)+R(62,86,76,22,5,P,S)+R(54,110,92,28,5,P,S)+R(46,140,108,36,5,P,S)+T(100,164,'M1',16),
+weight:sh()+weight(72,178,1.5,'#e2b557')+weight(142,178,.95,'#e2b557')+T(72,142,'200g',14),
+weightbig:sh(184,78)+Q('M70 62q0-40 30-40t30 40',0,S,11)+Q('M52 62h96l18 114q0 6-8 6H42q-8 0-8-6z',D,K)+T(100,132,'20 kg',26,'#fff'),
+micrometer:sh(170,82)+Q('M46 70H24q-4 50 34 68t62-10q18-18 18-58h-20q0 34-18 44t-36 0q-18-12-18-44z',D,K)+R(46,72,30,12,2,P,S)+R(88,72,32,12,2,P,S)+R(118,66,44,26,3,P,S)+tk(124,66,8,5)+R(160,62,28,34,6,P,S)+Q('M166 62v34M172 62v34M178 62v34',0,S,1),
+depthmic:sh()+R(30,112,140,20,4,P,S)+R(94,132,12,46,3,P,S)+R(86,62,28,50,3,P,S)+tk(86,66,8,6,1)+R(80,24,40,40,8,D)+Q('M88 24v40M96 24v40M104 24v40M112 24v40',0,S,1),
+depthcal:sh()+R(88,14,24,164,2,P,S)+tk(88,24,28,4,1)+R(68,80,64,44,8,D)+L(74,88,52,28,'12.5',14)+R(28,124,144,18,4,P,S),
+heightg:sh(184,80)+R(34,164,120,18,5,D)+R(66,14,18,150,2,P,S)+tk(66,26,30,4.4,1)+R(52,66,62,46,8,D)+L(57,74,52,28,'154',14)+Q('M114 84h52l-10 14h-42z',P,S),
+dial:sh()+R(94,140,12,28,2,P,S)+C(100,172,7,P,S)+R(90,18,20,16,4,P,S)+C(100,90,58,P,S)+C(100,90,49,'#fff',S)+tk(66,52,15,4.8)+C(100,108,11,'none',S)+Q('M100 90l24-24',0,'#d94b3d',3)+C(100,90,5,K),
+wallg:sh()+Q('M40 66q-12 90 46 106q16 3 30-4l-6-14q-42 16-50-24q-4-20 4-64z',D,K)+R(66,160,8,16,2,P,S)+R(104,150,10,18,2,P,S)+C(114,76,46,P,S)+C(114,76,38,'#fff',S)+Q('M114 76l18-20',0,'#d94b3d',3)+C(114,76,4,K)+R(108,120,12,34,2,P,S),
+feeler:sh()+[-58,-38,-18,2,22,42].map(a=>`<g transform="rotate(${a} 100 158)">${R(94,30,12,132,6,P,S)}</g>`).join('')+R(84,142,32,36,12,D)+C(100,160,5,P),
+thick:sh()+Q('M36 54h104v18H58v80h82v18H36z',D,K)+R(122,140,20,14,2,P,S)+R(127,100,10,24,2,P,S)+C(132,70,34,P,S)+C(132,70,27,'#fff',S)+Q('M132 70l12-16',0,'#d94b3d',3)+C(132,70,4,K),
+coating:sh()+R(58,18,84,118,16,D)+L(68,32,64,48,'85µm',16)+C(82,102,9,Y)+C(118,102,9,'#e8edf5')+Q('M100 136v12q0 14 24 12',0,K,4)+R(122,148,18,30,6,Y,K)+R(30,178,140,6,2,P,S),
+vernang:sh()+Q('M30 118a70 70 0 01140 0z',P,S)+Array.from({length:13},(_,i)=>{const a=(180+i*15)*Math.PI/180;return Q(`M${100+60*Math.cos(a)} ${118+60*Math.sin(a)}L${100+69*Math.cos(a)} ${118+69*Math.sin(a)}`,0,K,1.4)}).join('')+R(16,118,168,22,3,P,S)+rot(-34,R(92,96,90,16,3,'#e2b557',S))+C(100,118,11,D),
+digang:sh()+rot(-28,R(96,88,92,18,3,P,S))+R(16,120,168,20,3,P,S)+C(82,108,46,D)+L(56,88,52,32,'45.0°',13)+C(82,136,6,Y),
+scaleang:sh()+C(100,96,74,'#fff',S)+Array.from({length:36},(_,i)=>{const a=i*10*Math.PI/180;return Q(`M${100+(i%9?66:58)*Math.cos(a)} ${96+(i%9?66:58)*Math.sin(a)}L${100+74*Math.cos(a)} ${96+74*Math.sin(a)}`,0,K,1.2)}).join('')+rot(30,R(20,90,160,14,6,P,S))+C(100,96,13,D),
+square:sh()+Q('M48 20h26v130h104v26H48z',P,S)+tk(48,30,28,4.4,1)+tk(78,150,20,5),
+sieve:sh(176,82)+Q('M26 76v62q74 36 148 0V76z',P,S)+`<ellipse cx="100" cy="76" rx="74" ry="28" fill="#e9edf3" stroke="${S}" stroke-width="5"/>`+Array.from({length:13},(_,i)=>Q(`M${40+i*10} ${60+Math.abs(6-i)}v${32-Math.abs(6-i)*2}`,0,'#9aa6b8',1)).join('')+[64,70,76,82,88].map(y=>Q(`M36 ${y}h128`,0,'#9aa6b8',1)).join(''),
+mechsw:stopw(0),digsw:stopw(1),
+depthdial:sh()+R(28,128,144,18,4,P,S)+R(94,146,12,34,3,P,S)+R(90,106,20,24,2,P,S)+C(100,68,48,P,S)+C(100,68,40,'#fff',S)+Q('M100 68l20-18',0,'#d94b3d',3)+C(100,68,4,K),
+adhesion:sh()+R(26,142,148,34,4,'#e2b557',S)+[0,1,2,3,4].map(i=>Q(`M${70+i*9} 148l-8 24M${56} ${150+i*5}h64`,0,K,1)).join('')+rot(28,R(84,16,30,82,14,D)+R(92,96,14,26,2,P,S)+Q('M82 122h34v12l-4 8-3-8-4 8-4-8-4 8-4-8-4 8-4-8-3 8z',P,S)),
+projector:sh(186,82)+R(24,128,152,52,8,W,S)+R(40,18,100,100,12,D)+C(90,68,40,'#cdeedd',S)+Q('M50 68h80M90 28v80',0,'#2b7a55',1)+Q('M70 82l10-28 10 14 10-14 10 28z','#2b5b45')+R(146,70,18,58,4,P,S)+L(40,142,66,24,'X 12.50',10)+C(132,154,9,B)+C(156,154,9,K),
+microscope:sh(184,78)+R(34,162,130,20,8,D)+Q('M132 164q34-60-18-116l-14 12q38 46 8 90z',D,K)+rot(-22,R(62,18,26,74,5,P,S)+R(58,8,34,16,4,D)+R(67,92,16,20,3,K))+R(44,128,84,10,3,P,S)+C(142,120,12,Y,S),
+cube1:sh()+Q('M40 74l36-30h88l-36 30z',P,S)+Q('M40 74h88v96H40z','#8b97a9',S)+Q('M128 74l36-30v96l-36 30z',D,S)+Q('M62 66l18-14h62l-18 14z','#9aa1a8',K),
+cube2:sh(184,84)+Q('M18 92l30-26h134l-30 26z',P,S)+R(18,92,134,74,0,'#8b97a9',S)+Q('M152 92l30-26v74l-30 26z',D,S)+[36,100].map(x=>Q(`M${x} 87l14-13h40l-14 13z`,'#9aa1a8',K)).join(''),
+cube3:sh(184,88)+Q('M8 100l24-22h160l-24 22z',P,S)+R(8,100,160,60,0,'#8b97a9',S)+Q('M168 100l24-22v60l-24 22z',D,S)+[20,72,124].map(x=>Q(`M${x} 96l12-12h32l-12 12z`,'#9aa1a8',K)).join(''),
+thread:sh()+[-46,-24,-2,20,42].map(a=>`<g transform="rotate(${a} 100 160)">${Q('M92 34h16v128H92z'+'M108 40l6 5-6 5 6 5-6 5 6 5-6 5 6 5-6 5',P,S,1.5)}</g>`).join('')+R(82,146,36,32,12,D)+C(100,162,5,P),
+radius:sh()+[-46,-23,0,23,46].map((a,i)=>`<g transform="rotate(${a} 100 160)">${Q(`M90 160V${50+i*3}a10 ${6+i*3} 0 0120 0V160z`,P,S,1.5)}</g>`).join('')+R(82,146,36,32,12,D)+C(100,162,5,P),
+ruler:sh()+rot(-35,R(4,82,192,36,3,P,S)+tk(10,82,46,4)+T(100,112,'mm 100 200',11)),
+tape:sh()+R(34,36,116,116,30,Y,'#a8761c')+C(92,94,36,D)+C(92,94,10,P)+R(140,128,48,18,2,'#ffe27a','#a8761c')+tk(144,128,10,4)+R(184,120,8,34,2,P,S),
+tapeopen:sh()+Q('M40 54q-22 46 6 98',0,K,13)+C(104,106,62,D)+C(104,106,46,'#fff',S)+C(104,106,26,Y)+C(104,106,7,K)+Q('M104 106l28-28',0,S,6)+C(132,78,8,Y,K)+R(108,164,82,12,1,'#ffe27a','#a8761c')+tk(114,164,18,4),
+pipfix:pip(1,0),pipvar:pip(1,1),pip8:pip(8),pip12:pip(12),
+dispenser:sh()+R(56,96,88,86,14,'#b7793a','#6b4018')+R(66,118,68,42,4,'#fff')+T(100,144,'2,5 L',13)+R(76,80,48,20,4,D)+R(86,30,28,52,5,W,S)+tk(86,36,9,5,1)+R(82,18,36,14,5,B)+Q('M86 76H46v30',0,S,7),
+digburette:sh()+R(122,70,56,112,12,'#e6f3ff','#5d7fa6')+Q('M124 130h52v40q0 10-12 10h-28q-12 0-12-10z','#5aa9ef')+R(34,30,82,110,14,W,S)+L(44,44,62,34,'25.00',14)+C(58,102,8,B)+C(92,102,8,K)+C(75,124,12,P,S)+Q('M75 140v36M116 46h34v24',0,S,6),
+flask:sh()+vessel('M86 16h28v70q48 20 48 58q0 38-62 38t-62-38q0-38 48-58z','M43 138h114q-2 40-57 40t-57-40z')+Q('M86 62h28',0,K,2)+R(82,10,36,12,4,Y),
+mohr:sh(186,26)+vessel('M96 8h8v60q18 8 18 36t-18 36l-2 46h-4l-2-46q-18-8-18-36t18-36z','M80 104q0 28 16 34h8q16-6 16-34z')+Q('M92 40h16',0,K,2),
+gradpip:sh(186,26)+rot(12,vessel('M91 8h18v146l-7 30h-4l-7-30z','M93 70h14v84l-6 24h-2l-6-24z')+tk(91,28,25,5,1)),
+burette:sh(186,56)+R(48,178,80,8,3,D)+R(52,14,7,166,2,P,S)+R(56,50,40,8,2,D)+vessel('M96 10h20v132l-7 10v24h-6v-24l-7-10z','M98 50h16v90l-6 8h-4l-6-8z')+tk(96,22,23,5,1)+R(86,152,40,9,4,Y,'#a8761c'),
+pycno:sh()+vessel('M88 66h24v18q42 18 42 54q0 42-54 42t-54-42q0-36 42-54z','M48 130h104q4 48-52 48t-52-48z')+Q('M94 16h12l4 50H90z',P,S),
+cylinder:sh(186,50)+Q('M58 184h84l-10-14H68z',P,S)+vessel('M76 14h48l-4 8v148H80V22z','M82 98h36v70H82z')+tk(80,34,27,5,1),
+cup:sh()+vessel('M44 26h118l-12 12l-18 140H68L50 38z','M58 96h84l-10 80H68z')+tk(70,54,22,5,1),
+beaker:sh()+vessel('M46 30l8 8v132q0 10 10 10h72q10 0 10-10V30z','M57 100h86v70q0 7-7 7H64q-7 0-7-7z')+tk(58,56,22,5,1),
+tube:sh()+rot(16,vessel('M78 14h44l-4 6v134q0 26-18 26t-18-26V20z','M85 100h30v54q0 23-15 23t-15-23z')),
+metalcyl:sh(186,76)+Q('M76 28h48l4 26q34 8 34 36v80q0 12-14 12H52q-14 0-14-12V90q0-26 34-36z',P,S)+R(70,16,60,14,4,P,S)+R(88,88,24,66,5,'#e6f3ff',S)+tk(88,94,12,5,1)+T(64,146,'20L',13),
+thermo:sh(178,60)+rot(-12,probe(96,102,74)+R(62,22,70,88,16,D)+L(70,34,54,34,'25.4',19)+C(80,88,8,Y)+C(114,88,8,'#e8edf5')),
+glassth:sh(186,30)+rot(20,R(86,8,28,156,14,G,'#5d7fa6')+Q('M100 48v114',0,'#d94b3d',6)+C(100,170,15,'#d94b3d','#5d7fa6')+tk(104,22,26,5,1)),
+liqbath:cabinet(R(40,70,120,96,6,P,S)+R(52,82,96,30,4,'#5aa9ef',S)+probe(72,58,46)+probe(122,62,42)+Q('M58 130h84M58 142h84M58 154h84',0,S),'36.6'),
+rtd:sh()+rot(30,R(72,14,56,40,10,D)+R(88,54,24,18,3,P,S)+probe(93,70,112))+Q('M140 30q44 8 30 60t10 80',0,K,4),
+waterbath:sh(180,88)+Q('M20 86h160v82q0 10-10 10H30q-10 0-10-10z',W,S)+Q('M20 86l20-34h120l20 34z',P,S)+Q('M38 80l13-21h98l13 21z','#5aa9ef',S)+L(70,120,60,32,'37.0',16)+C(48,136,9,Y)+C(152,136,9,K),
+hygro:sh()+R(34,26,132,150,18,W,S)+L(48,40,104,48,'23.5°C',20)+L(48,96,104,48,'55 %RH',20)+C(78,160,6,B)+C(122,160,6,K),
+oven:cabinet(door('#ffdcae'),'105°C'),
+drytherm:cabinet(door(G)+probe(92,64,54),'37°C'),
+sterilizer:cabinet(R(40,70,120,96,6,P,S)+C(100,118,42,'#fff',S)+C(100,118,30,'#ffdcae',S)+R(146,98,9,40,4,K),'180°C'),
+incubator:cabinet(door('#e3f5e9')+[72,96,120].map(x=>C(x,96,7,'#9ad5ae',S)).join(''),'37°C'),
+climate:cabinet(door(G)+Q('M96 90q-14 18 0 24q14-6 0-24z','#5aa9ef')+T(96,148,'%RH',12),'40°C'),
+freezer:cabinet(door(G)+[0,60,120].map(a=>`<g transform="rotate(${a} 96 117)">${Q('M96 92v50M88 98l8 8 8-8M88 136l8-8 8 8',0,B,3)}</g>`).join(''),'−30°C'),
+muffle:sh(184,82)+R(26,34,148,146,12,D)+R(46,48,108,84,8,'#3a2b2b',S)+R(58,60,84,60,6,'#ff8a2a')+R(70,74,60,34,8,'#ffd24a')+L(52,142,70,28,'900°C',13)+C(146,156,11,Y),
+mano:gauge(0),digmano:gauge(1),
+ph:sh(184,82)+R(24,100,104,76,12,W,S)+L(36,112,80,32,'pH 7.01',14)+C(52,160,7,B)+C(78,160,7,K)+vessel('M132 116h46v60q0 6-6 6h-34q-6 0-6-6z','M135 142h40v36h-40z')+probe(151,36,128)+R(147,24,15,30,5,D)+Q('M154 24q-20-28-60 0t-18 76',0,K,3),
+refract:sh()+rot(-18,R(20,82,44,40,12,K)+R(62,76,88,52,10,D)+R(94,76,22,52,0,Y)+Q('M148 80l38 14v16l-38 14z',G,S)),
+density:sh(184,84)+R(22,56,156,122,14,W,S)+L(36,70,84,50,'0.998',20)+Q('M140 82q-10 40 4 52t16-4V68',0,'#5d7fa6',7)+C(50,148,9,B)+C(80,148,9,K)+R(100,142,60,12,5,P,S)
+};
+
+const ITEMS=[
+{"id":"1","cat":"m","pl":"s","art":"platform","pts":0,"base":650000,"ex":0,"r":"1 mg … 30000 g","n":["Noavtomatik tarozilar","Весы неавтоматического действия","Non-automatic weighing instruments"]},
+{"id":"2","cat":"m","pl":"l","art":"specw","pts":0,"base":344000,"ex":0,"r":"1 mg … 35 kg","n":["Maxsus yuklar (erkin nominalli toshlar)","Специальные грузы (гири свободных номиналов)","Special weights (free nominal values)"]},
+{"id":"3a","cat":"m","pl":"l","art":"weight","pts":0,"base":750000,"ex":0,"r":"1 mg … 500 g","n":["Tosh (1 mg – 500 g)","Гиря (1 мг – 500 г)","Weight (1 mg – 500 g)"]},
+{"id":"3b","cat":"m","pl":"l","art":"weightbig","pts":0,"base":1200000,"ex":0,"r":"1 … 20 kg","n":["Tosh (1 – 20 kg)","Гиря (1 – 20 кг)","Weight (1 – 20 kg)"]},
+{"id":"4","cat":"g","pl":"l","art":"micrometer","pts":5,"base":646745,"ex":150749,"r":"0 … 500 mm","n":["Mikrometr","Микрометр","Micrometer"]},
+{"id":"5","cat":"g","pl":"l","art":"depthmic","pts":5,"base":646745,"ex":150749,"r":"0 … 500 mm","n":["Mikrometrik chuqurlik o'lchagich","Глубиномер микрометрический","Depth micrometer"]},
+{"id":"6","cat":"g","pl":"l","art":"depthcal","pts":5,"base":646745,"ex":150749,"r":"0 … 500 mm","n":["Shtangenchuqurlik o'lchagich","Штангенглубиномер","Vernier depth gauge"]},
+{"id":"7","cat":"g","pl":"l","art":"caliper","pts":5,"base":625000,"ex":150749,"r":"0 … 250 mm","n":["Shtangensirkul","Штангенциркуль","Caliper"]},
+{"id":"8","cat":"g","pl":"l","art":"heightg","pts":5,"base":646745,"ex":150749,"r":"0 … 500 mm","n":["Shtangenreysmas","Штангенрейсмас","Height gauge"]},
+{"id":"9","cat":"g","pl":"l","art":"dial","pts":5,"base":650000,"ex":150749,"r":"0 … 25 mm","n":["Soat tipidagi indikator (raqamli ham)","Индикатор часового типа (в т.ч. цифровой)","Dial indicator (incl. digital)"]},
+{"id":"10","cat":"g","pl":"l","art":"wallg","pts":4,"base":750000,"ex":150000,"r":"0 … 50 mm","n":["Indikatorli devor qalinligi o'lchagich","Стенкомер индикаторный","Dial wall thickness gauge"]},
+{"id":"11","cat":"g","pl":"l","art":"feeler","pts":10,"base":830000,"ex":83000,"r":"0 … 1 mm","n":["Shchup to'plami","Щуп измерительный (набор)","Feeler gauge set"]},
+{"id":"12","cat":"g","pl":"l","art":"thick","pts":5,"base":750000,"ex":150000,"r":"0 … 500 mm","n":["Indikatorli qalinlik o'lchagich","Толщиномер индикаторный","Dial thickness gauge"]},
+{"id":"13","cat":"g","pl":"l","art":"coating","pts":0,"base":1500000,"ex":0,"r":"0 … 3 mm","n":["Qoplama qalinligi o'lchagich","Толщиномер покрытия","Coating thickness gauge"]},
+{"id":"14","cat":"g","pl":"l","art":"vernang","pts":0,"base":800000,"ex":0,"r":"α ≤ 360°","n":["Noniusli burchak o'lchagich","Угломер с нониусом","Vernier protractor"]},
+{"id":"15","cat":"g","pl":"l","art":"digang","pts":0,"base":1000000,"ex":0,"r":"α ≤ 360°","n":["Raqamli burchak o'lchagich","Угломер цифровой","Digital angle gauge"]},
+{"id":"16","cat":"g","pl":"l","art":"scaleang","pts":0,"base":1200000,"ex":0,"r":"","n":["Shkalali burchak o'lchagich","Угломер со шкалой","Protractor with scales"]},
+{"id":"17","cat":"g","pl":"l","art":"square","pts":0,"base":1000000,"ex":0,"r":"L ≤ 500 mm","n":["Go'niya (90°)","Угольник","Engineer's square"]},
+{"id":"18","cat":"g","pl":"l","art":"sieve","pts":0,"base":650000,"ex":0,"r":"20 µm … 125 mm","n":["Laboratoriya elagi","Сито лабораторное","Laboratory sieve"]},
+{"id":"19a","cat":"g","pl":"l","art":"mechsw","pts":0,"base":900000,"ex":0,"r":"t < 30 min","n":["Mexanik sekundomer (30 daqiqagacha)","Секундомер механический (до 30 мин)","Mechanical stopwatch (up to 30 min)"]},
+{"id":"19b","cat":"g","pl":"l","art":"mechsw","pts":0,"base":1700000,"ex":0,"r":"t < 60 min","n":["Mexanik sekundomer (60 daqiqagacha)","Секундомер механический (до 60 мин)","Mechanical stopwatch (up to 60 min)"]},
+{"id":"20","cat":"g","pl":"l","art":"digsw","pts":0,"base":900000,"ex":0,"r":"t < 60 min","n":["Elektron sekundomer va taymer","Секундомер и таймер электронный","Electronic stopwatch and timer"]},
+{"id":"21","cat":"g","pl":"l","art":"depthdial","pts":5,"base":640000,"ex":120000,"r":"0 … 100 mm","n":["Indikatorli chuqurlik o'lchagich","Глубиномер индикаторный","Dial depth gauge"]},
+{"id":"22","cat":"g","pl":"l","art":"adhesion","pts":0,"base":3500000,"ex":0,"r":"0 … 10 mm, α ≤ 30°","n":["Adgeziometr (Cross-Cut Tester)","Адгезиметр (Cross-Cut Tester)","Adhesion tester (Cross-Cut)"]},
+{"id":"23","cat":"g","pl":"s","art":"projector","pts":0,"base":6000000,"ex":0,"r":"0 … 300 mm","n":["Profil proyektori","Профильный проектор","Profile projector"]},
+{"id":"24","cat":"g","pl":"s","art":"microscope","pts":0,"base":5000000,"ex":0,"r":"0 … 10 mm","n":["Universal o'lchov mikroskopi","Микроскоп универсальный измерительный","Universal measuring microscope"]},
+{"id":"25a","cat":"g","pl":"l","art":"cube1","pts":0,"base":1000000,"ex":0,"r":"a ≤ 300 mm","n":["Beton namunasi qolipi, 1 katakli","Форма для бетона (куб), 1 ячейка","Concrete cube mould, 1 cell"]},
+{"id":"25b","cat":"g","pl":"l","art":"cube2","pts":0,"base":1800000,"ex":0,"r":"a ≤ 300 mm","n":["Beton namunasi qolipi, 2 katakli","Форма для бетона (куб), 2 ячейки","Concrete cube mould, 2 cells"]},
+{"id":"25c","cat":"g","pl":"l","art":"cube3","pts":0,"base":2500000,"ex":0,"r":"a ≤ 300 mm","n":["Beton namunasi qolipi, 3 katakli","Форма для бетона (куб), 3 ячейки","Concrete cube mould, 3 cells"]},
+{"id":"26","cat":"g","pl":"l","art":"thread","pts":0,"base":95000,"ex":0,"r":"L ≤ 10 mm","n":["Rezba shablonlari (1 varaq)","Шаблоны резьбовые (1 лист)","Thread gauges (1 leaf)"]},
+{"id":"27","cat":"g","pl":"l","art":"radius","pts":0,"base":95000,"ex":0,"r":"1 … 50 mm","n":["Radius shablonlari (1 varaq)","Шаблоны радиусные (1 лист)","Radius gauges (1 leaf)"]},
+{"id":"28","cat":"g","pl":"l","art":"ruler","pts":5,"base":510000,"ex":102000,"r":"1 … 2000 mm","n":["Metall o'lchov chizg'ichi","Линейка измерительная металлическая","Steel ruler"]},
+{"id":"30","cat":"g","pl":"l","art":"tape","pts":5,"base":305000,"ex":61000,"r":"1 … 5000 mm","n":["Ruletka 5 m","Рулетка 5 м","Tape measure 5 m"]},
+{"id":"31","cat":"g","pl":"l","art":"tape","pts":5,"base":480000,"ex":92000,"r":"1 … 10000 mm","n":["Ruletka 10 m","Рулетка 10 м","Tape measure 10 m"]},
+{"id":"32","cat":"g","pl":"l","art":"tapeopen","pts":5,"base":595000,"ex":115000,"r":"1 … 20000 mm","n":["Ruletka 20 m","Рулетка 20 м","Tape measure 20 m"]},
+{"id":"33","cat":"g","pl":"l","art":"tapeopen","pts":5,"base":700000,"ex":130000,"r":"1 … 30000 mm","n":["Ruletka 30 m","Рулетка 30 м","Tape measure 30 m"]},
+{"id":"34","cat":"g","pl":"l","art":"tapeopen","pts":5,"base":785000,"ex":750000,"r":"1 … 40000 mm","n":["Ruletka 40 m","Рулетка 40 м","Tape measure 40 m"]},
+{"id":"35","cat":"g","pl":"l","art":"tapeopen","pts":5,"base":870000,"ex":170000,"r":"1 … 50000 mm","n":["Ruletka 50 m","Рулетка 50 м","Tape measure 50 m"]},
+{"id":"36","cat":"v","pl":"l","art":"pipfix","pts":0,"base":460500,"ex":0,"r":"20 … 10000 µL","n":["Porshenli pipetka-dozator, o'zgarmas hajmli","Дозатор пипеточный фиксированного объёма","Fixed volume piston pipette"]},
+{"id":"37","cat":"v","pl":"l","art":"pipvar","pts":0,"base":798000,"ex":0,"r":"20 … 10000 µL","n":["Porshenli pipetka-dozator, o'zgaruvchan hajmli","Дозатор пипеточный переменного объёма","Variable volume piston pipette"]},
+{"id":"38","cat":"v","pl":"l","art":"pip8","pts":0,"base":2401787,"ex":0,"r":"20 … 10000 µL","n":["8 kanalli pipetka-dozator","Дозатор 8-канальный","8-channel pipette"]},
+{"id":"39","cat":"v","pl":"l","art":"pip12","pts":0,"base":3140000,"ex":0,"r":"20 … 10000 µL","n":["12 kanalli pipetka-dozator","Дозатор 12-канальный","12-channel pipette"]},
+{"id":"40","cat":"v","pl":"l","art":"dispenser","pts":0,"base":800000,"ex":0,"r":"1 … 200 ml","n":["Butilka dispenseri","Диспенсер бутылочный","Bottle-top dispenser"]},
+{"id":"41","cat":"v","pl":"l","art":"digburette","pts":0,"base":800000,"ex":0,"r":"1 … 200 ml","n":["Dozator byuretka / titrator","Бюретка дозаторная / титратор","Digital burette / titrator"]},
+{"id":"42","cat":"v","pl":"l","art":"flask","pts":0,"base":294939,"ex":0,"r":"5 … 2000 ml","n":["O'lchov kolbasi (Le-Shatelye)","Колба мерная (Ле-Шателье)","Volumetric flask (Le Chatelier)"]},
+{"id":"43","cat":"v","pl":"l","art":"mohr","pts":0,"base":258900,"ex":0,"r":"0,5 … 200 ml","n":["Bir belgili shisha pipetka (Mor)","Пипетка с одной отметкой (Мора)","One-mark glass pipette (Mohr)"]},
+{"id":"44","cat":"v","pl":"l","art":"gradpip","pts":0,"base":468579,"ex":0,"r":"0,1 … 25 ml","n":["Darajalangan shisha pipetka","Пипетка стеклянная градуированная","Graduated glass pipette"]},
+{"id":"45","cat":"v","pl":"l","art":"burette","pts":0,"base":470972,"ex":0,"r":"1 … 100 ml","n":["Shisha byuretka","Бюретка стеклянная","Glass burette"]},
+{"id":"46","cat":"v","pl":"l","art":"pycno","pts":0,"base":250050,"ex":0,"r":"1 … 100 ml","n":["Piknometr","Пикнометр","Pycnometer"]},
+{"id":"47","cat":"v","pl":"l","art":"cylinder","pts":0,"base":467805,"ex":0,"r":"5 … 2000 ml","n":["Shisha o'lchov silindri","Цилиндр стеклянный мерный","Glass measuring cylinder"]},
+{"id":"48","cat":"v","pl":"l","art":"cup","pts":0,"base":294600,"ex":0,"r":"50 … 1000 ml","n":["Shisha menzurka","Мензурка стеклянная","Glass measuring cup"]},
+{"id":"49","cat":"v","pl":"l","art":"beaker","pts":0,"base":400000,"ex":0,"r":"≤ 3000 ml","n":["Stakan","Стакан","Beaker"]},
+{"id":"50","cat":"v","pl":"l","art":"tube","pts":0,"base":400000,"ex":0,"r":"≤ 25 ml","n":["Probirka","Пробирка","Test tube"]},
+{"id":"51","cat":"v","pl":"l","art":"metalcyl","pts":0,"base":800000,"ex":0,"r":"1 … 50 L","n":["Metall silindr (mernik)","Металлический цилиндр","Metal measure"]},
+{"id":"52","cat":"t","pl":"l","art":"thermo","pts":1,"base":470500,"ex":168000,"r":"−30 … 250 °C","n":["Raqamli termometr","Термометр с цифровой индикацией","Digital thermometer"]},
+{"id":"53","cat":"t","pl":"l","art":"glassth","pts":1,"base":265166,"ex":168700,"r":"−30 … 250 °C","n":["Suyuqlikli shisha termometr","Термометр жидкостный стеклянный","Liquid-in-glass thermometer"]},
+{"id":"54","cat":"t","pl":"s","art":"liqbath","pts":1,"base":597000,"ex":407000,"r":"−40 … 250 °C","n":["Suyuqlikli termostat","Термостат жидкостный","Liquid thermostat"]},
+{"id":"55","cat":"t","pl":"l","art":"rtd","pts":1,"base":469945,"ex":320540,"r":"−30 … 250 °C","n":["Qarshilik termometri, termoo'zgartkich","Термометр сопротивления, термопреобразователь","Resistance thermometer, transducer"]},
+{"id":"56","cat":"t","pl":"s","art":"waterbath","pts":1,"base":597000,"ex":407000,"r":"−40 … 250 °C","n":["Suv hammomi","Водяная баня","Water bath"]},
+{"id":"57","cat":"t","pl":"l","art":"hygro","pts":3,"base":690830,"ex":149649,"r":"10 … 40 °C, 10 … 90 % RH","n":["Raqamli termogigrometr","Термогигрометр цифровой","Digital thermo-hygrometer"]},
+{"id":"58","cat":"t","pl":"s","art":"oven","pts":1,"base":597000,"ex":407000,"r":"0 … 270 °C","n":["Quritish shkafi","Сушильный шкаф","Drying oven"]},
+{"id":"59","cat":"t","pl":"s","art":"drytherm","pts":1,"base":597000,"ex":407000,"r":"0 … 270 °C","n":["Quruq havoli termostat","Термостат суховоздушный","Dry-air thermostat"]},
+{"id":"60","cat":"t","pl":"s","art":"sterilizer","pts":1,"base":597000,"ex":407000,"r":"0 … 270 °C","n":["Quruq havoli sterilizator","Стерилизатор суховоздушный","Dry-heat sterilizer"]},
+{"id":"61","cat":"t","pl":"s","art":"incubator","pts":1,"base":597000,"ex":407000,"r":"0 … 270 °C","n":["Quruq havoli inkubator","Инкубатор суховоздушный","Dry-air incubator"]},
+{"id":"62","cat":"t","pl":"s","art":"climate","pts":1,"base":1000000,"ex":814000,"r":"−30 … 270 °C","n":["Iqlim kamerasi","Климатическая камера","Climatic chamber"]},
+{"id":"63","cat":"t","pl":"s","art":"freezer","pts":1,"base":500000,"ex":340000,"r":"−30 … 270 °C","n":["Muzlatish kamerasi","Морозильная камера","Freezer chamber"]},
+{"id":"64","cat":"t","pl":"s","art":"muffle","pts":1,"base":620000,"ex":430000,"r":"200 … 1100 °C","n":["Mufel pechi","Муфельная печь","Muffle furnace"]},
+{"id":"65a","cat":"p","pl":"l","art":"mano","pts":0,"base":3400000,"ex":0,"r":"2·10³ … 2·10⁷ Pa","n":["Strelkali manometr","Манометр аналоговый","Analog pressure gauge"]},
+{"id":"65b","cat":"p","pl":"l","art":"digmano","pts":0,"base":3100000,"ex":0,"r":"2·10³ … 2·10⁷ Pa","n":["Raqamli manometr","Манометр цифровой","Digital pressure gauge"]},
+{"id":"66","cat":"f","pl":"l","art":"ph","pts":0,"base":820000,"ex":0,"r":"pH 4,01 … 10,01","n":["pH-metr, ionomer, titrator","pH-метр, иономер, титратор","pH meter, ionometer, titrator"]},
+{"id":"67","cat":"f","pl":"l","art":"refract","pts":0,"base":1000000,"ex":0,"r":"1,33 … 1,66 nD","n":["Refraktometr","Рефрактометр","Refractometer"]},
+{"id":"68","cat":"f","pl":"l","art":"density","pts":0,"base":1500000,"ex":0,"r":"0,6 … 1,3 g/cm³","n":["Tebranishli zichlik o'lchagich","Плотномер колебательного типа","Oscillating density meter"]}
+];
+const I18N={
+uz:{slogan:"Aniq o'lchov — ishonchli natija",hero:"O'lchov vositalarini kalibrovka qilish",heroText:"Kichik jihozlarni laboratoriyamizga olib kelasiz, katta va ko'chirib bo'lmaydiganlarini joyiga borib kalibrovka qilamiz.",search:"Jihoz qidirish...",all:"Hammasi",m:"Massa",g:"Geometriya",v:"Hajm",t:"Harorat",p:"Bosim",f:"Fizik-kimyo",any:"Barchasi",l:"Laboratoriyaga",s:"Joyiga boramiz",lt:"🧪 Laboratoriyaga",st:"🚐 Joyida",catalog:"Katalog",orders:"Buyurtmalar",cart:"Savat",contact:"Aloqa",add:"Savatga",added:"✓ Savatda",none:"Hech narsa topilmadi.",empty:"Savat bo'sh. Katalogdan jihoz tanlang.",noOrders:"Hozircha buyurtma yo'q.",no:"Preyskurant №",range:"O'lchash oralig'i",method:"Xizmat turi",lm:"Jihoz laboratoriyaga olib kelinadi",sm:"Mutaxassis joyingizga boradi",price:"Narxi (QQSsiz)",base:"Asosiy narxga kiradi",pts:"nuqta",sheet:"ta varaq",extra:"Qo'shimcha nuqta",extraSheet:"Qo'shimcha varaq",each:"har biri",count:"Jihoz soni",which:"Kerakli nuqtalar (ixtiyoriy), masalan: 0, 50, 100",sum:"Summa (QQSsiz)",vat:"QQS 12%",total:"Jami",name:"Ismingiz",phone:"Telefon raqamingiz",org:"Korxona nomi (ixtiyoriy)",addr:"Jihozlar turgan manzil",comment:"Izoh (ixtiyoriy)",send:"Buyurtma yuborish",sending:"Yuborilmoqda...",ok:"Buyurtma qabul qilindi! Raqami:",manual:"Telegramda ochilgan xabarni \"Yuborish\" tugmasi bilan jo'natishni unutmang.",fail:"Yuborilmadi. Internetni tekshirib, qayta urinib ko'ring.",badPhone:"Telefon raqami to'liq emas. Namuna: +998 90 123 45 67",note:"Yakuniy narx mutaxassis tasdiqlagandan so'ng aniqlanadi. Yo'l xarajati kelishiladi.",write:"Telegramda yozish",how:"Qanday ishlaydi?\n1. Jihozni tanlang\n2. Nuqtalar va sonini belgilang\n3. Buyurtma yuboring\n4. Operator siz bilan bog'lanadi",order:"Kalibrovka buyurtmasi",cur:"so'm",from:""},
+ru:{slogan:"Точное измерение — надёжный результат",hero:"Калибровка средств измерений",heroText:"Небольшие приборы вы приносите в нашу лабораторию, крупные и стационарные мы калибруем с выездом на место.",search:"Поиск оборудования...",all:"Все",m:"Масса",g:"Геометрия",v:"Объём",t:"Температура",p:"Давление",f:"Физхимия",any:"Все",l:"В лабораторию",s:"С выездом",lt:"🧪 В лабораторию",st:"🚐 Выезд",catalog:"Каталог",orders:"Заказы",cart:"Корзина",contact:"Контакты",add:"В корзину",added:"✓ В корзине",none:"Ничего не найдено.",empty:"Корзина пуста. Выберите прибор в каталоге.",noOrders:"Заказов пока нет.",no:"№ по прейскуранту",range:"Диапазон измерения",method:"Вид услуги",lm:"Прибор доставляется в лабораторию",sm:"Специалист выезжает к вам",price:"Цена (без НДС)",base:"Входит в базовую цену",pts:"точек",sheet:"листов",extra:"Дополнительная точка",extraSheet:"Дополнительный лист",each:"за каждую",count:"Количество приборов",which:"Нужные точки (по желанию), например: 0, 50, 100",sum:"Сумма (без НДС)",vat:"НДС 12%",total:"Итого",name:"Ваше имя",phone:"Номер телефона",org:"Организация (по желанию)",addr:"Адрес, где находится оборудование",comment:"Комментарий (по желанию)",send:"Отправить заказ",sending:"Отправляется...",ok:"Заказ принят! Номер:",manual:"Не забудьте нажать «Отправить» в открывшемся сообщении Telegram.",fail:"Не отправлено. Проверьте интернет и попробуйте ещё раз.",badPhone:"Номер неполный. Пример: +998 90 123 45 67",note:"Окончательная цена подтверждается специалистом. Транспортные расходы согласуются отдельно.",write:"Написать в Telegram",how:"Как это работает?\n1. Выберите прибор\n2. Укажите точки и количество\n3. Отправьте заказ\n4. Оператор свяжется с вами",order:"Заказ на калибровку",cur:"сум"},
+en:{slogan:"Accurate measurement, reliable results",hero:"Calibration of measuring instruments",heroText:"Bring small instruments to our laboratory. Large and fixed equipment is calibrated at your site.",search:"Search equipment...",all:"All",m:"Mass",g:"Dimensional",v:"Volume",t:"Temperature",p:"Pressure",f:"Physchem",any:"All",l:"At our lab",s:"On site",lt:"🧪 Lab",st:"🚐 On site",catalog:"Catalogue",orders:"Orders",cart:"Cart",contact:"Contact",add:"Add to cart",added:"✓ In cart",none:"Nothing found.",empty:"Your cart is empty. Pick an instrument from the catalogue.",noOrders:"No orders yet.",no:"Price list No.",range:"Measuring range",method:"Service type",lm:"Bring the instrument to our laboratory",sm:"Our specialist visits your site",price:"Price (excl. VAT)",base:"Included in base price",pts:"points",sheet:"leaves",extra:"Extra point",extraSheet:"Extra leaf",each:"each",count:"Number of instruments",which:"Points needed (optional), e.g. 0, 50, 100",sum:"Subtotal (excl. VAT)",vat:"VAT 12%",total:"Total",name:"Your name",phone:"Phone number",org:"Company (optional)",addr:"Address where the equipment is",comment:"Comment (optional)",send:"Send order",sending:"Sending...",ok:"Order received! Number:",manual:"Don't forget to press Send on the message that opens in Telegram.",fail:"Not sent. Check your connection and try again.",badPhone:"Incomplete number. Example: +998 90 123 45 67",note:"The final price is confirmed by our specialist. Travel costs are agreed separately.",write:"Write on Telegram",how:"How it works\n1. Choose an instrument\n2. Set points and quantity\n3. Send the order\n4. Our operator contacts you",order:"Calibration order",cur:"UZS"}
+};
+const LI={uz:0,ru:1,en:2},CATS=["all","m","g","v","t","p","f"];
+const tg=window.Telegram&&window.Telegram.WebApp;
+if(tg){tg.ready();tg.expand()}
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const userLang=((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||"uz").slice(0,2);
+let lang=load("pi_lang",I18N[userLang]?userLang:"uz"),cart=load("pi_cart2",{}),orders=load("pi_orders2",[]),form=load("pi_form",{}),tab="menu",cat="all",place="any",query="",openId=null,busy=false,done="";
+const $=id=>document.getElementById(id);
+const t=k=>I18N[lang][k];
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const BY={};ITEMS.forEach(i=>BY[i.id]=i);
+Object.keys(cart).forEach(k=>{if(!BY[k])delete cart[k]});
+const nm=i=>i.n[LI[lang]];
+const money=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" "+t("cur");
+const unit=i=>(i.base+(cart[i.id]?cart[i.id].x:0)*i.ex);
+const isSheet=i=>i.art=="feeler";
+const pic=(i,tag)=>`<div class="pic">${tag?`<span class="tag ${i.pl}">${t(i.pl+"t")}</span>`:""}<svg viewBox="0 0 200 200" role="img" aria-label="${esc(nm(i))}">${ART[i.art]}</svg></div>`;
+const addBtn=i=>`<button class="btn ${cart[i.id]?"in":""}" onclick="event.stopPropagation();toggle('${i.id}')">${t(cart[i.id]?"added":"add")}</button>`;
+const step=(v,a)=>`<div class="qty"><button type="button" onclick="${a}(-1)">−</button><b>${v}</b><button type="button" onclick="${a}(1)">+</button></div>`;
+const persist=()=>save("pi_cart2",cart);
+function toggle(id){cart[id]?delete cart[id]:cart[id]={q:1,x:0,p:""};persist();done="";refresh()}
+function chg(id,key,d){const c=cart[id]||(cart[id]={q:1,x:0,p:""});c[key]=Math.max(key=="q"?1:0,Math.min(99,c[key]+d));persist();refresh()}
+function refresh(){const y=scrollY,sy=$("detail").scrollTop;render();scrollTo(0,y);if(openId){openItem(openId);$("detail").scrollTop=sy}}
+function setLang(l){lang=l;save("pi_lang",l);refresh()}
+function cards(){
+  const q=query.toLowerCase();
+  const l=ITEMS.filter(i=>(cat=="all"||i.cat==cat)&&(place=="any"||i.pl==place)&&i.n.join(" ").toLowerCase().includes(q));
+  $("list").innerHTML=l.length?l.map(i=>`<div class="card" onclick="openItem('${i.id}')">${pic(i,1)}<div class="info"><h3>${nm(i)}</h3><small>${i.r}</small><div class="price">${money(i.base)}</div>${addBtn(i)}</div></div>`).join(""):`<p>${t("none")}</p>`;
+}
+function closeSheet(){openId=null;$("sheet").style.display="none"}
+function openItem(id){
+  openId=id;const i=BY[id],c=cart[id]||{q:1,x:0};
+  const incl=i.pts?`<dt>${t("base")}</dt><dd>${i.pts} ${t(isSheet(i)?"sheet":"pts")}</dd>`:"";
+  $("detail").innerHTML=`<button onclick="closeSheet()" style="float:right;font-size:24px;padding:4px 10px">✕</button><h2 style="margin-top:4px">${nm(i)}</h2>${pic(i)}<dl><dt>${t("no")}</dt><dd>${parseInt(i.id)}</dd>${i.r?`<dt>${t("range")}</dt><dd>${i.r}</dd>`:""}<dt>${t("method")}</dt><dd>${t(i.pl+"m")}</dd><dt>${t("price")}</dt><dd><b>${money(i.base)}</b></dd>${incl}</dl>${i.ex?`<div class="line"><div>${t(isSheet(i)?"extraSheet":"extra")}<br><small class="note">+${money(i.ex)} ${t("each")}</small></div>${step(c.x,`chg.bind(0,'${id}','x')`)}</div>`:""}<div class="line"><div>${t("count")}</div>${step(c.q,`chg.bind(0,'${id}','q')`)}</div><div class="line"><b>${t("sum")}</b><b>${money((i.base+c.x*i.ex)*c.q)}</b></div>${cart[id]?`<button class="btn in" onclick="closeSheet()">${t("added")}</button>`:addBtn(i)}`;
+  $("sheet").style.display="flex";
+}
+function normPhone(v){v=String(v||"").trim();let d=v.replace(/\D/g,"");if(d.length==9)d="998"+d;if(d.startsWith("998"))return d.length==12?"+"+d:"";return v.startsWith("+")&&d.length>=10&&d.length<=15?"+"+d:""}
+function field(k,ph,req,type){return `<input name="${k}" type="${type||"text"}" ${type=="tel"?'inputmode="tel" autocomplete="tel"':""} placeholder="${t(ph)}" value="${esc(form[k])}" ${req?"required":""} maxlength="200" oninput="form['${k}']=this.value;save('pi_form',form)">`}
+function cartView(){
+  const ids=Object.keys(cart);
+  if(!ids.length)return `${done?`<div class="box">✅ ${esc(done)}</div>`:""}<h2>${t("cart")}</h2><p>${t("empty")}</p>`;
+  let sum=0,h=`<h2>${t("cart")}</h2>`;
+  ["l","s"].forEach(pl=>{
+    const g=ids.map(k=>BY[k]).filter(i=>i.pl==pl);if(!g.length)return;
+    h+=`<p style="margin:12px 0 8px"><b>${t(pl+"t")}</b> <span class="note">— ${t(pl+"m")}</span></p>`;
+    g.forEach(i=>{const c=cart[i.id],s=unit(i)*c.q;sum+=s;
+      h+=`<div class="item"><div class="top">${pic(i)}<div class="t">${nm(i)}<br><span class="note">${money(i.base)}${c.x?` + ${c.x} × ${money(i.ex)}`:""}</span><br>${money(s)}</div><button onclick="toggle('${i.id}')" aria-label="delete" style="align-self:flex-start;font-size:18px">✕</button></div><div class="line"><span>${t("count")}</span>${step(c.q,`chg.bind(0,'${i.id}','q')`)}</div>${i.ex?`<div class="line"><span>${t(isSheet(i)?"extraSheet":"extra")}</span>${step(c.x,`chg.bind(0,'${i.id}','x')`)}</div>`:""}${i.pts?`<input placeholder="${t("which")}" value="${esc(c.p)}" maxlength="200" oninput="cart['${i.id}'].p=this.value;persist()">`:""}</div>`});
+  });
+  const vat=sum*QQS,site=ids.some(k=>BY[k].pl=="s");
+  return h+`<div class="box total" style="white-space:normal"><div class="line"><span>${t("sum")}</span><span>${money(sum)}</span></div><div class="line"><span>${t("vat")}</span><span>${money(vat)}</span></div><div class="line big"><span>${t("total")}</span><span>${money(sum+vat)}</span></div></div><form onsubmit="send(event)">${field("name","name",1)}${field("phone","phone",1,"tel")}${field("org","org")}${site?field("addr","addr",1):""}${field("comment","comment")}<p class="note">${t("note")}</p><button class="btn" ${busy?"disabled":""}>${t(busy?"sending":"send")}</button></form>`;
+}
+function orderText(o){
+  let sum=0;const rows=o.items.map((c,n)=>{const i=BY[c.id],s=(i.base+c.x*i.ex)*c.q;sum+=s;return `${n+1}) ${nm(i)} [${t(i.pl+"t")}] × ${c.q}${c.x?`, +${c.x} ${t(isSheet(i)?"sheet":"pts")}`:""}${c.p?` (${c.p})`:""} = ${money(s)}`});
+  return [t("order"),`${t("name")}: ${o.name}`,`${t("phone")}: ${o.phone}`,o.org,o.addr&&`${t("addr")}: ${o.addr}`,o.comment,"",...rows,"",`${t("sum")}: ${money(sum)}`,`${t("total")} (${t("vat")}): ${money(sum*(1+QQS))}`].filter(x=>x!==undefined&&x!==false&&x!==null).join("\n");
+}
+async function send(e){
+  e.preventDefault();if(busy)return;
+  /* avtoto'ldirilgan qiymatlar ham olinishi uchun maydonlardan o'qiymiz */
+  new FormData(e.target).forEach((v,k)=>form[k]=String(v).trim());
+  const phone=normPhone(form.phone);
+  if(!phone){alert(t("badPhone"));return}
+  form.phone=phone;save("pi_form",form);
+  const items=Object.keys(cart).map(id=>({id,q:cart[id].q,x:cart[id].x,p:cart[id].p}));
+  const o={name:form.name,phone:form.phone,org:form.org||"",addr:items.some(c=>BY[c.id].pl=="s")?form.addr:"",comment:form.comment||"",items};
+  const text=orderText(o),viaBot=API_URL&&tg&&tg.initData;
+  if(viaBot){
+    busy=true;render();
+    try{
+      const r=await (await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({initData:tg.initData,lang,order:o})})).json();
+      if(!r.ok)throw new Error(r.error);
+      done=`${t("ok")} ${r.no}`;orders.unshift({d:new Date().toLocaleString("ru-RU"),text:`${r.no}\n${text}`});cart={};persist();
+    }catch(err){busy=false;render();alert(t("fail"));return}
+    busy=false;
+  }else{
+    const url=`https://t.me/${TELEGRAM}?text=${encodeURIComponent(text)}`;
+    tg&&tg.initData?tg.openTelegramLink(url):window.open(url,"_blank");
+    orders.unshift({d:new Date().toLocaleString("ru-RU"),text});done=t("manual");tab="orders";
+  }
+  orders=orders.slice(0,20);save("pi_orders2",orders);render();scrollTo(0,0);
+}
+function openContact(){const u="https://t.me/"+TELEGRAM;tg&&tg.initData?tg.openTelegramLink(u):window.open(u,"_blank")}
+function render(){
+  document.documentElement.lang=lang;$("slogan").textContent=t("slogan");
+  $("lang").innerHTML=["uz","ru","en"].map(l=>`<button class="${l==lang?"on":""}" onclick="setLang('${l}')">${l.toUpperCase()}</button>`).join("");
+  const n=Object.keys(cart).length;
+  $("nav").innerHTML=[["menu","📐","catalog"],["orders","📋","orders"],["cart","🛒","cart"],["info","📍","contact"]].map(([k,ic,l])=>`<button class="${tab==k?"on":""}" onclick="tab='${k}';render();scrollTo(0,0)"><span>${ic}</span>${t(l)}${k=="cart"&&n?` (${n})`:""}</button>`).join("");
+  const m=$("main");
+  if(tab=="menu"){
+    m.innerHTML=`<div class="hero"><b>${t("hero")}</b><span>${t("heroText")}</span></div><input id="q" placeholder="🔎 ${t("search")}" value="${esc(query)}" oninput="query=this.value;cards()"><div class="chips">${CATS.map(c=>`<button class="chip ${c==cat?"on":""}" onclick="cat='${c}';refresh()">${t(c)}</button>`).join("")}</div><div class="seg">${["any","l","s"].map(p=>`<button class="${p==place?"on":""}" onclick="place='${p}';refresh()">${t(p)}</button>`).join("")}</div><h2>${t(cat)}</h2><div class="grid" id="list"></div>`;
+    const on=m.querySelector(".chip.on");on.parentNode.scrollLeft=on.offsetLeft-40;
+    cards();
+  }else if(tab=="cart"){m.innerHTML=cartView()}
+  else if(tab=="orders"){
+    m.innerHTML=(done?`<div class="box">✅ ${esc(done)}</div>`:"")+`<h2>${t("orders")}</h2>`+(orders.length?orders.map(o=>`<div class="box">${esc(o.d+"\n"+o.text)}</div>`).join(""):`<p>${t("noOrders")}</p>`);
+  }else{
+    m.innerHTML=`<h2>${t("contact")}</h2><div class="box"><b>OOO «PI METROLOGY»</b>\nTelegram: @${TELEGRAM}\n📞 <a href="tel:${TEL.replace(/ /g,'')}">${TEL}</a>\n📍 ${MANZIL[lang]}</div><div class="box">${t("how")}</div><button class="btn" onclick="openContact()">${t("write")}</button>`;
+  }
+}
+/* Narxlar Google jadvaldan yangilanadi */
+if(API_URL)fetch(API_URL).then(r=>r.json()).then(r=>{for(const [id,p] of Object.entries(r.prices||{}))if(BY[id]){BY[id].base=p[0];BY[id].ex=p[1]}if(tab!="cart")refresh()}).catch(()=>{});
+render();
+</script>
+</body>
+</html>
